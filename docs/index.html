@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMC2240 Fan Controller — Web Installer</title>
+<style>
+  :root{--bg:#0f1419;--card:#1b2330;--mut:#8b97a7;--fg:#e6edf3;--acc:#3fb950;--blu:#388bfd}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6}
+  .wrap{max-width:680px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:26px;margin:.2em 0}
+  h2{font-size:17px;margin:1.6em 0 .4em}
+  .sub{color:var(--mut);font-size:15px}
+  .card{background:var(--card);border-radius:12px;padding:18px 20px;margin:18px 0}
+  ol{padding-left:20px} li{margin:6px 0}
+  code{background:#0c1117;padding:1px 6px;border-radius:5px;font-size:13px}
+  a{color:var(--blu)}
+  .install{text-align:center;margin:18px 0}
+  esp-web-install-button{--esp-tools-button-color:#04210c;--esp-tools-button-background-color:var(--acc)}
+  .note{color:var(--mut);font-size:14px}
+  .warn{background:#3a3115;color:#f0d58c;border-radius:8px;padding:10px 12px;font-size:14px}
+  footer{color:var(--mut);font-size:13px;margin-top:32px;text-align:center}
+</style>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>🌀 TMC2240 Fan Controller</h1>
+  <p class="sub">One-click web installer for the ESP32-C3 stepper-driver cooling fan controller
+  (Klipper / Moonraker printers, e.g. Snapmaker U1).</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Install in your browser</h2>
+    <ol>
+      <li>Use <b>Google Chrome</b> or <b>Microsoft Edge</b> on a desktop (Web Serial is required — Firefox/Safari won't work).</li>
+      <li>Plug your <b>ESP32-C3 Super Mini</b> into a USB port.</li>
+      <li>Click <b>Install</b> below and pick the board's serial port (it shows up as <code>USB JTAG/serial</code> or <code>USB Serial</code>).</li>
+      <li>Wait for it to finish, then follow the <b>Wi-Fi setup</b> steps below.</li>
+    </ol>
+    <div class="install">
+      <esp-web-install-button manifest="manifest.json">
+        <button slot="activate" style="background:var(--acc);color:#04210c;border:none;border-radius:8px;padding:12px 22px;font-size:16px;font-weight:700;cursor:pointer">⬇ Install</button>
+        <span slot="unsupported">⚠ Your browser does not support Web Serial. Please use Chrome or Edge on a computer.</span>
+        <span slot="not-allowed">⚠ This page must be served over HTTPS.</span>
+      </esp-web-install-button>
+    </div>
+    <p class="note">Nothing to install on your computer — flashing happens entirely in the browser.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Wi-Fi &amp; printer setup (first run)</h2>
+    <ol>
+      <li>After flashing, the board creates a Wi-Fi hotspot called <code>FanCtl-Setup</code>.</li>
+      <li>Connect your phone or laptop to it — a setup page opens automatically.</li>
+      <li>Pick your Wi-Fi network and enter the password.</li>
+      <li>In the same form, fill in your <b>Printer IP address</b> and <b>Moonraker port</b> (default <code>7125</code>).</li>
+      <li>The board joins your network. Open its address in a browser (you can find it on the printer's router, or via the serial monitor) to see the dashboard.</li>
+    </ol>
+    <p class="warn">You still need to wire the fan to the board — see the wiring table in the
+    <a href="https://github.com/Korvix/esp32-tmc2240-fan-controller#wiring">README</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">What it does</h2>
+    <p>Reads the temperature of your TMC2240 stepper drivers from Moonraker and smoothly
+    controls a 4-pin PWM fan (e.g. Noctua NF-A6x25 5V) to keep the drivers at a target
+    temperature — instead of letting them spike to 90&nbsp;°C. The fan stays off when the
+    printer isn't printing. Everything is tunable from a built-in web interface
+    (English / Polish, with three difficulty levels).</p>
+  </div>
+
+  <footer>
+    <a href="https://github.com/Korvix/esp32-tmc2240-fan-controller">Source code &amp; full documentation on GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
