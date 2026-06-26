@@ -19,6 +19,18 @@ firmware updates.
 
 ---
 
+## Screenshots
+
+| Simple | Standard | Advanced |
+|:------:|:--------:|:--------:|
+| [![Simple view](docs/images/simple.png)](docs/images/simple.png) | [![Standard view](docs/images/standard.png)](docs/images/standard.png) | [![Advanced view](docs/images/advanced.png)](docs/images/advanced.png) |
+| Beginner-friendly: just a target temperature | Live charts + common options | Full PID tuning, diagnostics & event log |
+
+*The interface is bilingual (English / Polish) and shows live data straight from the printer.
+Click any image to enlarge.*
+
+---
+
 ## Features
 
 - 🎯 **Target-temperature control** — set one number, the fan modulates its speed (PI loop)
