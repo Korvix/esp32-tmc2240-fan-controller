@@ -77,6 +77,25 @@ The ESP32-C3 runs at **3.3 V logic**. A small solder header is all the assembly 
 
 ---
 
+## 3D-printed parts
+
+Five parts, all printed in PLA, no supports needed:
+
+| Part | Purpose |
+|------|---------|
+| Fan duct / tunnel | channels airflow onto the stepper driver heatsinks |
+| ESP32-C3 enclosure | houses the controller board |
+| Magnetic fan bracket | mounts the Noctua fan at the side vent |
+| Magnetic dust filter + mount | keeps dust out of the vent |
+| Cable guide | routes the fan/tacho wiring cleanly |
+
+Everything attaches to the printer with **nano (double-sided gel) tape** — no drilling, no
+screws, no permanent modification. Remove it any time and the printer is back to stock.
+
+Model files: **[MakerWorld](https://makerworld.com/pl/models/2999495-snapmaker-u1-stepper-driver-cooling-fan-mod)** · **[Printables](https://www.printables.com/model/1769710-snapmaker-u1-smart-stepper-driver-cooling-fan-mod)**
+
+---
+
 ## Installation
 
 ### Option A — Web installer (easiest, no tools)
