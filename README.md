@@ -107,8 +107,13 @@ Model files: **[MakerWorld](https://makerworld.com/pl/models/2999495-snapmaker-u
 
 You can also flash the merged binary manually with
 [esptool-js](https://espressif.github.io/esptool-js/): add
-`fan-controller-merged.bin` (from the [latest release](https://github.com/Korvix/esp32-tmc2240-fan-controller/releases/latest))
+`fan-controller-lowtx.bin` (from the [latest release](https://github.com/Korvix/esp32-tmc2240-fan-controller/releases/latest))
 at offset `0x0` and program.
+
+There are two builds: `fan-controller-lowtx.bin` (recommended — Wi-Fi transmit power
+reduced to 8.5 dBm, which fixes an invisible setup hotspot on many Super Mini clones with
+a poorly matched antenna) and `fan-controller-fulltx.bin` (default full power). In
+PlatformIO they are the `esp32-c3-super-mini` and `esp32-c3-super-mini-fulltx` environments.
 
 ### Option B — PlatformIO (for developers)
 

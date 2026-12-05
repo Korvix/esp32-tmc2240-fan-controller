@@ -45,13 +45,24 @@
         <span slot="not-allowed">⚠ This page must be served over HTTPS.</span>
       </esp-web-install-button>
     </div>
+    <p class="note"><b>Install</b> (recommended) uses reduced Wi-Fi transmit power (8.5&nbsp;dBm).
+    Many ESP32-C3 Super Mini clones have a poorly matched antenna, and at full power their
+    setup hotspot can be weak or invisible. If your board works better at full power
+    (e.g. it is far from the router), use the alternative below.</p>
+    <div class="install">
+      <esp-web-install-button manifest="manifest-fulltx.json">
+        <button slot="activate" style="background:none;color:var(--fg);border:1px solid var(--mut);border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer">⬇ Install — full Wi-Fi power</button>
+      </esp-web-install-button>
+    </div>
     <p class="note">Nothing to install on your computer — flashing happens entirely in the browser.</p>
   </div>
 
   <div class="card">
     <h2 style="margin-top:0">Wi-Fi &amp; printer setup (first run)</h2>
     <ol>
-      <li>After flashing, the board creates a Wi-Fi hotspot called <code>FanCtl-Setup</code>.</li>
+      <li>After flashing, unplug and replug the board. It creates a Wi-Fi hotspot called <code>FanCtl-Setup</code>
+      (open, 2.4&nbsp;GHz only) and the blue LED blinks quickly while it is active. In the installer,
+      <b>Logs &amp; Console</b> prints a reminder every 5&nbsp;s.</li>
       <li>Connect your phone or laptop to it — a setup page opens automatically.</li>
       <li>Pick your Wi-Fi network and enter the password.</li>
       <li>In the same form, fill in your <b>Printer IP address</b> and <b>Moonraker port</b> (default <code>7125</code>).</li>

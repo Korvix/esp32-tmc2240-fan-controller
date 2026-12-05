@@ -38,8 +38,13 @@ static void ledSet(bool on) { digitalWrite(PIN_LED, on ? LOW : HIGH); } // activ
 // (~20 dBm) sygnał jest zniekształcony i sieć/hotspot bywa niewidoczna.
 // Obniżenie mocy do 8.5 dBm to znana poprawka. Ustawiamy ją po każdym
 // starcie radia (zmiana trybu WiFi może przywrócić domyślną moc).
-static const wifi_power_t WIFI_TX_POWER = WIFI_POWER_8_5dBm;
-static void applyTxPower() { WiFi.setTxPower(WIFI_TX_POWER); }
+// Wariant buildu: env esp32-c3-super-mini definiuje LOW_TX_POWER,
+// env esp32-c3-super-mini-fulltx zostawia domyślną (pełną) moc.
+static void applyTxPower() {
+#ifdef LOW_TX_POWER
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
+#endif
+}
 
 static const uint32_t PORTAL_TIMEOUT_S = 180;
 
