@@ -1,6 +1,6 @@
 {
   "name": "TMC2240 Fan Controller",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "home_assistant_domain": "",
   "new_install_prompt_erase": false,
   "builds": [

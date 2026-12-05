@@ -6,6 +6,7 @@
 #include <WiFi.h>
 #include <WiFiManager.h>
 #include <ArduinoOTA.h>
+#include <Ticker.h>
 
 #include "Config.h"
 #include "FanController.h"
@@ -32,6 +33,39 @@ static bool     lastPrinting = false;
 static bool     portalSaved  = false;  // czy użytkownik zapisał dane przez portal
 
 static void ledSet(bool on) { digitalWrite(PIN_LED, on ? LOW : HIGH); } // active-low
+
+// Klony ESP32-C3 Super Mini mają źle dopasowaną antenę — przy pełnej mocy TX
+// (~20 dBm) sygnał jest zniekształcony i sieć/hotspot bywa niewidoczna.
+// Obniżenie mocy do 8.5 dBm to znana poprawka. Ustawiamy ją po każdym
+// starcie radia (zmiana trybu WiFi może przywrócić domyślną moc).
+static const wifi_power_t WIFI_TX_POWER = WIFI_POWER_8_5dBm;
+static void applyTxPower() { WiFi.setTxPower(WIFI_TX_POWER); }
+
+static const uint32_t PORTAL_TIMEOUT_S = 180;
+
+// Szybkie miganie diody, gdy działa portal konfiguracyjny (FanCtl-Setup).
+static Ticker portalBlink;
+
+// Portal WiFiManagera blokuje setup(), więc bez tego konsola byłaby pusta.
+// Osobne zadanie co 5 s wypisuje, że hotspot działa i co zrobić dalej.
+static TaskHandle_t portalMsgTask = nullptr;
+static volatile uint32_t portalStartMs = 0;
+static void portalMsgLoop(void*) {
+  for (;;) {
+    uint32_t el = (millis() - portalStartMs) / 1000;
+    uint32_t left = el < PORTAL_TIMEOUT_S ? PORTAL_TIMEOUT_S - el : 0;
+    Serial.printf("[setup] Wi-Fi setup hotspot 'FanCtl-Setup' is ON (open, 2.4 GHz). "
+                  "Connect to it and open http://192.168.4.1 | devices connected: %d | "
+                  "restart in %lus\n",
+                  WiFi.softAPgetStationNum(), (unsigned long)left);
+    vTaskDelay(pdMS_TO_TICKS(5000));
+  }
+}
+static void portalBlinkToggle() {
+  static bool on = false;
+  on = !on;
+  ledSet(on);
+}
 
 static void doPoll() {
   MoonrakerResult r = gMoonraker.poll(gConfig.moonrakerHost, gConfig.moonrakerPort);
@@ -95,8 +129,9 @@ void setup() {
 
   // --- WiFi przez WiFiManager (portal przy braku zapisanej sieci) ---
   WiFi.mode(WIFI_STA);
+  applyTxPower();
   WiFiManager wm;
-  wm.setConfigPortalTimeout(180);  // 3 min na konfigurację, potem restart
+  wm.setConfigPortalTimeout(PORTAL_TIMEOUT_S);  // 3 min na konfigurację, potem restart
 
   // Dodatkowe pola w portalu: adres i port Moonrakera (drukarki).
   // Portal WiFiManagera nie ma przełącznika języka, więc etykiety po angielsku.
@@ -111,13 +146,25 @@ void setup() {
   wm.addParameter(&pHost);
   wm.addParameter(&pPort);
   wm.setSaveConfigCallback([]() { portalSaved = true; });
+  wm.setAPCallback([](WiFiManager*) {
+    applyTxPower();
+    portalBlink.attach_ms(250, portalBlinkToggle);
+    portalStartMs = millis();
+    if (!portalMsgTask) xTaskCreate(portalMsgLoop, "portalMsg", 3072, nullptr, 1, &portalMsgTask);
+    gLog.add("Setup portal active: SSID 'FanCtl-Setup', open http://192.168.4.1");
+  });
 
   gLog.add("Connecting WiFi (portal SSID 'FanCtl-Setup')");
-  if (!wm.autoConnect("FanCtl-Setup")) {
+  bool wifiOk = wm.autoConnect("FanCtl-Setup");
+  portalBlink.detach();
+  if (portalMsgTask) { vTaskDelete(portalMsgTask); portalMsgTask = nullptr; }
+  ledSet(false);
+  if (!wifiOk) {
     gLog.add("No WiFi - restart");
     delay(1000);
     ESP.restart();
   }
+  applyTxPower();
   gLog.addf("WiFi OK, IP=%s", WiFi.localIP().toString().c_str());
 
   // Jeśli portal był użyty — zapisz wpisany adres drukarki do NVS.
@@ -164,6 +211,18 @@ void loop() {
     // dioda statusu: brak WiFi → miganie; failsafe → szybkie; inaczej → stan wentylatora
     static bool blink = false;
     blink = !blink;
+
+    // Co 30 s krótki status w konsoli (np. żeby łatwo znaleźć IP płytki).
+    static uint8_t statusSec = 0;
+    if (++statusSec >= 30) {
+      statusSec = 0;
+      if (WiFi.status() == WL_CONNECTED)
+        Serial.printf("[status] WiFi OK, dashboard: http://%s/ | RSSI %d dBm | printer %s:%u\n",
+                      WiFi.localIP().toString().c_str(), WiFi.RSSI(),
+                      gConfig.moonrakerHost, gConfig.moonrakerPort);
+      else
+        Serial.println("[status] WiFi disconnected, reconnecting...");
+    }
     if (WiFi.status() != WL_CONNECTED) ledSet(blink);
     else if (gLive.failsafeActive)     ledSet(blink);
     else                               ledSet(gFan.fanRunning());
