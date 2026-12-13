@@ -200,7 +200,7 @@ static const char INDEX_HTML[] PROGMEM = R"HTML(<!DOCTYPE html>
 
   <h2 data-min="3" data-i18n="h_log"></h2>
   <div class="log" id="log" data-min="3">…</div>
-  <p class="muted" data-i18n="footer"></p>
+  <p class="muted"><span data-i18n="footer"></span> · <span id="ver"></span></p>
 </div>
 
 <script>
@@ -224,7 +224,7 @@ const I18N={
   fs_full:"Full speed",fs_off:"Off",fs_last:"Last speed",
   btn_save:"Save",saved_ok:"✓ saved",saved_err:"✗ error",
   h_diag:"Diagnostics",d_in:"Inputs",d_pid:"Controller (err / P / I)",d_out:"Output (raw → PWM)",d_kick:"Kickstart / test",
-  d_http:"HTTP (code / time)",d_err:"Errors in a row / since last OK",d_wifi:"WiFi (RSSI / IP)",d_sys:"Uptime / free RAM",d_warn:"Warnings",
+  d_http:"HTTP (code / time)",d_err:"Errors in a row / since last OK",d_wifi:"WiFi (RSSI / IP)",d_sys:"Uptime / free RAM / last reset",d_warn:"Warnings",
   after_ema:"after EMA",never:"never",ago:"ago",warn_stall:"PWM&gt;0 but RPM=0 (fan stopped?)",warn_nodata:"no data from printer",warn_none:"none",
   h_tools:"Tools",btn_update:"⬆ Firmware update",btn_resetwifi:"Reset WiFi",btn_raw:"Show raw JSON",
   h_log:"Event log",footer:"TMC2240 fan controller · Snapmaker U1",
@@ -263,7 +263,7 @@ const I18N={
   fs_full:"Pełna prędkość",fs_off:"Wyłącz",fs_last:"Ostatnia prędkość",
   btn_save:"Zapisz",saved_ok:"✓ zapisano",saved_err:"✗ błąd",
   h_diag:"Diagnostyka",d_in:"Stan wejść",d_pid:"Regulator (err / P / I)",d_out:"Wyjście (surowe → PWM)",d_kick:"Kickstart / test",
-  d_http:"HTTP (kod / czas)",d_err:"Błędy z rzędu / od ost. OK",d_wifi:"WiFi (RSSI / IP)",d_sys:"Uptime / wolny RAM",d_warn:"Ostrzeżenia",
+  d_http:"HTTP (kod / czas)",d_err:"Błędy z rzędu / od ost. OK",d_wifi:"WiFi (RSSI / IP)",d_sys:"Uptime / wolny RAM / ostatni restart",d_warn:"Ostrzeżenia",
   after_ema:"po EMA",never:"nigdy",ago:"temu",warn_stall:"PWM&gt;0 ale RPM=0 (wentylator stoi?)",warn_nodata:"brak danych z drukarki",warn_none:"brak",
   h_tools:"Narzędzia",btn_update:"⬆ Aktualizacja firmware",btn_resetwifi:"Reset WiFi",btn_raw:"Pokaż surowy JSON",
   h_log:"Log zdarzeń",footer:"Sterownik wentylatora TMC2240 · Snapmaker U1",
@@ -353,6 +353,7 @@ async function refresh(){
     let ml=modes[s.mode]||'?', mc=s.mode==2?'b-warn':(s.mode==1?'b-ok':'');
     if(s.manual){ml=t('mode_test')+' '+f(s.manualPct,0)+'%';mc='b-warn';}
     badge($('b-mode'), ml, mc);
+    $('ver').textContent='v'+s.version;
     badge($('b-wifi'), s.wifiConnected?('WiFi '+s.rssi+'dBm'):t('wifi_none'), s.wifiConnected?'b-ok':'b-err');
     badge($('b-moon'), s.moonOk?t('moon_ok'):t('moon_err'), s.moonOk?'b-ok':'b-err');
 
@@ -369,7 +370,7 @@ async function refresh(){
       $('d-http').innerHTML=`${s.httpCode}  ·  ${s.elapsedMs} ms`;
       $('d-err').innerHTML=`${s.errorCount}  ·  ${s.lastOkSec==null?t('never'):(s.lastOkSec+' s '+t('ago'))}`+(s.failsafe?'  <span class="err">[FAILSAFE]</span>':'');
       $('d-wifi').innerHTML=`${s.rssi} dBm  ·  ${s.ip}`;
-      $('d-sys').innerHTML=`${s.uptime} s  ·  ${(s.heap/1024).toFixed(0)} kB`;
+      $('d-sys').innerHTML=`${s.uptime} s  ·  ${(s.heap/1024).toFixed(0)} kB  ·  ${s.resetReason} (${s.resets})`;
       let w=[];if(s.stalled)w.push('<span class="err">'+t('warn_stall')+'</span>');
       if(s.failsafe)w.push('<span class="warn">'+t('warn_nodata')+'</span>');
       $('d-warn').innerHTML=w.length?w.join(' · '):('<span class="ok">'+t('warn_none')+'</span>');

@@ -5,6 +5,8 @@
 #include "MoonrakerClient.h"
 #include "LiveState.h"
 #include "EventLog.h"
+#include "ResetInfo.h"
+#include "Version.h"
 
 #include <WiFi.h>
 #include <WiFiManager.h>
@@ -56,6 +58,9 @@ static String buildStatusJson() {
   d["ip"]   = wc ? WiFi.localIP().toString() : String("–");
   d["uptime"] = millis() / 1000;
   d["heap"]   = ESP.getFreeHeap();
+  d["version"] = FW_VERSION;
+  d["resetReason"] = resetReason();
+  d["resets"] = resetCounts();
 
   String out;
   serializeJson(d, out);
@@ -149,6 +154,9 @@ void WebUI::begin() {
       } else if (up.status == UPLOAD_FILE_END) {
         if (Update.end(true)) gLog.addf("OTA OK: %u B - restart", up.totalSize);
         else                  Update.printError(Serial);
+      } else if (up.status == UPLOAD_FILE_ABORTED) {
+        Update.abort();  // bez tego kolejna proba odpada na Update.begin()
+        gLog.add("OTA aborted");
       }
     });
 

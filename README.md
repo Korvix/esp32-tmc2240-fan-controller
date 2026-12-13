@@ -161,6 +161,9 @@ A level switcher at the top (remembered in your browser):
 3. If it reacts **too slowly / overshoots** the target → raise `Kp`.
 4. The Advanced **Diagnostics** panel shows `err / P / I` live, so you can see exactly why
    the fan is doing what it does.
+5. If the board **restarts on its own**, check the last reset reason there: `BROWNOUT` points
+   to the power supply or wiring, `PANIC` / `*_WDT` to a firmware crash or hang, `POWERON` to
+   a full power loss. The firmware version is in the page footer.
 
 Every setting in the form has a **“?”** button with a plain-language explanation.
 
@@ -193,6 +196,8 @@ src/
   web_assets.h            dashboard (HTML/CSS/JS, bilingual)
   LiveState.h             shared state for the UI
   EventLog.h              in-RAM event log (also mirrored to USB serial)
+  ResetInfo.{h,cpp}       last reset reason + reset counters (NVS)
+  Version.h               firmware version (keep in step with docs/manifest*.json)
 docs/                     GitHub Pages web installer (ESP Web Tools)
 ```
 

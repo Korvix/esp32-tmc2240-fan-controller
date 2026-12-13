@@ -14,6 +14,8 @@
 #include "LiveState.h"
 #include "WebUI.h"
 #include "EventLog.h"
+#include "ResetInfo.h"
+#include "Version.h"
 
 // --- Piny (patrz README / plan) ---
 static const int PIN_PWM  = 4;   // GPIO4 → niebieski (PWM Noctua)
@@ -121,7 +123,9 @@ static void doPoll() {
 void setup() {
   Serial.begin(115200);
   delay(300);
-  gLog.add("=== TMC2240 fan controller - boot ===");
+  resetInfoBegin();
+  gLog.add("=== TMC2240 fan controller " FW_VERSION " - boot ===");
+  gLog.addf("Reset reason: %s (all: %s)", resetReason(), resetCounts().c_str());
 
   pinMode(PIN_LED, OUTPUT);
   ledSet(false);
@@ -134,6 +138,9 @@ void setup() {
 
   // --- WiFi przez WiFiManager (portal przy braku zapisanej sieci) ---
   WiFi.mode(WIFI_STA);
+  // Bez usypiania radia: plytka jest na zasilaniu sieciowym, a modem sleep
+  // dodaje setki ms opoznienia i urywa wysylanie strony.
+  WiFi.setSleep(false);
   applyTxPower();
   WiFiManager wm;
   wm.setConfigPortalTimeout(PORTAL_TIMEOUT_S);  // 3 min na konfigurację, potem restart
